@@ -1,20 +1,23 @@
-import server.WebServer;
-import java.awt.Desktop;
-import java.net.URI;
+import connection.Conexion;
+import java.sql.Connection;
 
 public class Main {
     public static void main(String[] args) {
-        try {
-            int puerto = 8000;
-            WebServer.iniciar(puerto);
+        System.out.println("==================================================");
+        System.out.println(" SISTEMA DE GESTION MANOTAS REPARATIONS (WEB)     ");
+        System.out.println("==================================================");
 
-            // Abrir automáticamente el navegador en el Login
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().browse(new URI("http://localhost:" + puerto + "/login.html"));
-            }
-        } catch (Exception e) {
-            System.err.println("Error al iniciar la aplicación web: " + e.getMessage());
-            e.printStackTrace();
+        Conexion conexion = new Conexion();
+        Connection con = conexion.getConexion();
+
+        if (con != null) {
+            System.out.println(" Estado de la Base de Datos: CONECTADO EXITOSAMENTE");
+        } else {
+            System.out.println(" Estado de la Base de Datos: ERROR DE CONEXION");
         }
+
+        System.out.println(" Aplicacion Web desplegada en Apache Tomcat 10.");
+        System.out.println(" Acceso: http://localhost:8082/manotas_reparations/ClienteServlet?accion=listar");
+        System.out.println("==================================================");
     }
 }
