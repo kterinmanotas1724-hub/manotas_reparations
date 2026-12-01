@@ -38,6 +38,13 @@
             <version>3.0.0</version>
             <scope>provided</scope>
         </dependency>
+
+        <!-- Librería Gson para API REST (JSON) -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
     </dependencies>
 
     <build>
