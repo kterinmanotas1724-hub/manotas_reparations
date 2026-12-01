@@ -38,6 +38,32 @@ public class ClienteDAO {
         return lista;
     }
 
+    public Clientes obtenerPorId(int idCliente) {
+        String sql = "SELECT * FROM clientes WHERE id_cliente = ?";
+
+        try (Connection con = Conexion.getConexion()) {
+            if (con == null) return null;
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setInt(1, idCliente);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        Clientes c = new Clientes();
+                        c.setId_cliente(rs.getInt("id_cliente"));
+                        c.setNombres(rs.getString("nombres"));
+                        c.setApellidos(rs.getString("apellidos"));
+                        c.setTelefono(rs.getString("telefono"));
+                        c.setCorreo(rs.getString("correo"));
+                        c.setDireccion(rs.getString("direccion"));
+                        return c;
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al buscar cliente por ID: " + e.getMessage());
+        }
+        return null;
+    }
+
     public boolean insertar(Clientes cliente) {
         String sql = "INSERT INTO clientes (nombres, apellidos, telefono, correo, direccion) VALUES (?, ?, ?, ?, ?)";
 
