@@ -1,9 +1,0 @@
-<component name="ArtifactManager">
-  <artifact type="jar" name="manotas_reparations:jar">
-    <output-path>$PROJECT_DIR$/out/artifacts/manotas_reparations_jar</output-path>
-    <root id="archive" name="manotas_reparations.jar">
-      <element id="module-output" name="manotas_reparations" />
-      <element id="library" level="project" name="mysql-connector-java-8.0" />
-    </root>
-  </artifact>
-</component>
