@@ -13,7 +13,7 @@
         .sidebar-menu li { margin-bottom: 15px; }
         .sidebar-menu a { color: #d1d5db; text-decoration: none; font-size: 16px; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s, color 0.3s; }
         .sidebar-menu a:hover, .sidebar-menu a.active { background-color: #374151; color: white; }
-        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s; }
+        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s; cursor: pointer; }
         .sidebar-footer a:hover { background-color: rgba(239, 68, 68, 0.1); }
         .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
         .header-top { margin-bottom: 30px; }
@@ -34,31 +34,31 @@
         <h2>🛠️ Manotas Reparations</h2>
         <ul class="sidebar-menu">
             <li><a href="dashboard.html" class="active">🏠 Inicio / Dashboard</a></li>
-            <li><a href="clientes.html">👥 Gestión de Clientes</a></li>
+            <li><a href="ClienteServlet?accion=listar">👥 Gestión de Clientes</a></li>
             <li><a href="vehiculos.html">🚗 Gestión de Vehículos</a></li>
-            <li><a href="#" onclick="alert('Módulo en desarrollo')">🔧 Órdenes de Reparación</a></li>
+            <li><a href="ordenes.html">🔧 Órdenes de Reparación</a></li>
         </ul>
     </div>
     <div class="sidebar-footer">
-        <a href="login.html" onclick="sessionStorage.clear()">🚪 Cerrar Sesión</a>
+        <a onclick="cerrarSesion()">🚪 Cerrar Sesión</a>
     </div>
 </div>
 
 <div class="main-content">
     <div class="header-top">
         <h1 id="tituloBienvenida">Bienvenido al Sistema</h1>
-        <p>Panel de control administrativo del taller automotriz</p>
+        <p id="subtituloRol">Panel de control administrativo del taller automotriz</p>
     </div>
 
     <div class="cards-grid">
-        <a href="clientes.html" class="card">
+        <a href="ClienteServlet?accion=listar" class="card">
             <h3>Clientes Registrados</h3>
-            <div class="numero" id="countClientes">--</div>
+            <div class="numero" id="countClientes">...</div>
             <p>Administre la base de datos de clientes y propietarios.</p>
         </a>
         <a href="vehiculos.html" class="card" style="border-left-color: #10b981;">
             <h3>Vehículos en Taller</h3>
-            <div class="numero" id="countVehiculos">--</div>
+            <div class="numero" id="countVehiculos">...</div>
             <p>Control de placas, marcas, modelos y asignaciones.</p>
         </a>
         <div class="card" style="border-left-color: #f59e0b;">
@@ -70,17 +70,54 @@
 </div>
 
 <script>
-    const user = sessionStorage.getItem('usuarioActivo');
-    if (user) {
-        document.getElementById('tituloBienvenida').textContent = 'Bienvenido al Sistema, ' + user;
+    // 1. CONTROL DE ACCESO: Si no hay usuario logueado en sessionStorage, expulsar al login
+    const sesionStr = sessionStorage.getItem('usuarioLogueado');
+    if (!sesionStr) {
+        window.location.replace('/manotas_reparations/login.html');
+    } else {
+        try {
+            const usuario = JSON.parse(sesionStr);
+            document.getElementById('tituloBienvenida').textContent = 'Bienvenido, ' + (usuario.nombreCompleto || usuario.usuario);
+            document.getElementById('subtituloRol').textContent = 'Rol: ' + (usuario.rol || 'Usuario') + ' | Taller de Latonería, Pintura y Soldadura';
+        } catch (e) {
+            console.error('Error parseando sesion', e);
+        }
     }
 
-    fetch('/api/resumen')
-        .then(r => r.json())
+    // 2. CONSUMO DE API REST: Cargar conteo real de Clientes desde /api/clientes
+    fetch('/manotas_reparations/api/clientes')
+        .then(res => res.json())
         .then(data => {
-            document.getElementById('countClientes').textContent = data.clientes;
-            document.getElementById('countVehiculos').textContent = data.vehiculos;
+            if (data.ok && Array.isArray(data.data)) {
+                document.getElementById('countClientes').textContent = data.data.length;
+            } else {
+                document.getElementById('countClientes').textContent = '0';
+            }
+        })
+        .catch(() => {
+            document.getElementById('countClientes').textContent = 'Error';
         });
+
+    // 3. CONSUMO DE API REST: Cargar conteo real de Vehículos desde /api/vehiculos
+    fetch('/manotas_reparations/api/vehiculos')
+        .then(res => res.json())
+        .then(data => {
+            if (data.ok && Array.isArray(data.data)) {
+                document.getElementById('countVehiculos').textContent = data.data.length;
+            } else {
+                document.getElementById('countVehiculos').textContent = '0';
+            }
+        })
+        .catch(() => {
+            document.getElementById('countVehiculos').textContent = 'Error';
+        });
+
+    // 4. FUNCIÓN DE CERRAR SESIÓN
+    function cerrarSesion() {
+        sessionStorage.clear();
+        window.location.replace('/manotas_reparations/login.html');
+    }
 </script>
+
 </body>
 </html>
