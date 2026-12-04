@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Órdenes de Reparación - Manotas Reparations</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f3f4f6; display: flex; height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background-color: #1f2937; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; flex-shrink: 0; }
+        .sidebar-header h2 { font-size: 20px; margin-bottom: 30px; color: #60a5fa; }
+        .sidebar-menu { list-style: none; flex-grow: 1; }
+        .sidebar-menu li { margin-bottom: 15px; }
+        .sidebar-menu a { color: #d1d5db; text-decoration: none; font-size: 15px; display: block; padding: 10px 15px; border-radius: 6px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background-color: #374151; color: white; }
+        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; cursor: pointer; }
+        .sidebar-footer a:hover { background-color: rgba(239, 68, 68, 0.1); }
+
+        /* Main */
+        .main-content { flex-grow: 1; padding: 35px; overflow-y: auto; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .header-top h1 { color: #1f2937; font-size: 25px; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* Filtros */
+        .filter-bar { background: white; padding: 14px 18px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); display: flex; gap: 15px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-bar input, .filter-bar select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
+        .filter-bar input { flex: 1; min-width: 220px; }
+
+        /* Botones */
+        .btn { padding: 9px 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; transition: 0.2s; }
+        .btn-primary { background-color: #2563eb; color: white; }
+        .btn-primary:hover { background-color: #1d4ed8; }
+        .btn-success { background-color: #059669; color: white; }
+        .btn-success:hover { background-color: #047857; }
+        .btn-back { background-color: #e5e7eb; color: #374151; }
+        .btn-back:hover { background-color: #d1d5db; }
+        .btn-info { background-color: #0284c7; color: white; padding: 6px 11px; font-size: 12px; }
+        .btn-info:hover { background-color: #0369a1; }
+        .btn-danger { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 12px; }
+        .btn-danger:hover { background-color: #b91c1c; }
+
+        /* Badges */
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .badge-recibido { background-color: #e0f2fe; color: #0369a1; }
+        .badge-latoneria { background-color: #fef3c7; color: #b45309; }
+        .badge-soldadura { background-color: #ffedd5; color: #c2410c; }
+        .badge-pintura { background-color: #f3e8ff; color: #7e22ce; }
+        .badge-terminado { background-color: #dcfce7; color: #15803d; }
+        .badge-entregado { background-color: #d1d5db; color: #374151; }
+        .placa-tag { background: #fef08a; padding: 2px 7px; border-radius: 4px; font-weight: bold; border: 1px solid #eab308; font-size: 12px; color: #1f2937; }
+        .eta-tag { font-size: 12px; color: #475569; display: block; margin-top: 2px; }
+        .eta-urgente { color: #dc2626; font-weight: 600; }
+        .eta-ok { color: #059669; font-weight: 600; }
+
+        /* Tabla */
+        .table-container { background: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background-color: #1e3a8a; color: white; padding: 13px 15px; font-size: 13px; white-space: nowrap; }
+        td { padding: 12px 15px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 13px; vertical-align: middle; }
+        tr:hover { background-color: #f9fafb; }
+
+        /* Modales */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
+        .modal-lg { max-width: 820px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 18px; }
+        .modal-header h3 { color: #1e3a8a; font-size: 19px; }
+        .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #6b7280; }
+
+        .section-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 15px; }
+        .section-box h4 { color: #1e293b; font-size: 14px; margin-bottom: 10px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none; background: white; }
+        .form-group input[readonly] { background: #e2e8f0; color: #334155; font-weight: 600; }
+
+        .inline-add { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+        .inline-add select { flex: 1; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+        .inline-add input { width: 75px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+
+        .chip { display: inline-flex; align-items: center; gap: 6px; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: 600; margin: 3px; }
+        .chip button { background: none; border: none; color: #1e40af; cursor: pointer; font-weight: bold; font-size: 13px; }
+
+        .mini-table { width: 100%; border-collapse: collapse; margin-top: 6px; background: white; }
+        .mini-table th { background: #e2e8f0; color: #1e293b; padding: 6px 10px; font-size: 12px; }
+        .mini-table td { padding: 6px 10px; font-size: 12px; border-bottom: 1px solid #e2e8f0; }
+
+        .total-banner { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px 16px; border-radius: 8px; margin-top: 10px; }
+        .total-banner span { font-size: 17px; font-weight: 700; color: #1e3a8a; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>🛠️ Manotas</h2>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html">🏠 Inicio / Dashboard</a></li>
+            <li><a href="ClienteServlet?accion=listar">👥 Gestión de Clientes</a></li>
+            <li><a href="vehiculos.html">🚗 Gestión de Vehículos</a></li>
+            <li><a href="ordenes.html" class="active">🔧 Órdenes de Reparación</a></li>
+        </ul>
+    </div>
+    <div class="sidebar-footer">
+        <a onclick="sessionStorage.clear(); window.location.href='login.html'">🚪 Cerrar Sesión</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="header-top">
+        <div>
+            <h1>🔧 Órdenes de Reparación y Taller</h1>
+            <p style="color: #6b7280; font-size: 14px; margin-top: 4px;">Gestión por placa, técnicos asignados, servicios, repuestos y tiempo estimado (ETA)</p>
+        </div>
+        <div class="header-actions">
+            <a href="dashboard.html" class="btn btn-back">⬅ Volver al Dashboard</a>
+            <button class="btn btn-back" onclick="abrirCatalogos()">⚙️ Catálogos</button>
+            <button class="btn btn-primary" onclick="abrirModalNueva()">+ Nueva Orden por Placa</button>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <input type="text" id="buscador" placeholder="🔍 Buscar por placa o nombre de cliente..." oninput="filtrarTabla()">
+        <select id="filtroEstado" onchange="filtrarTabla()">
+            <option value="">Todas las etapas</option>
+            <option value="Recibido">Recibido</option>
+            <option value="En latoneria">En latonería</option>
+            <option value="En soldadura">En soldadura</option>
+            <option value="En pintura">En pintura</option>
+            <option value="Terminado">Terminado</option>
+            <option value="Entregado">Entregado</option>
+        </select>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>Orden</th>
+                <th>Placa y Vehículo</th>
+                <th>Propietario</th>
+                <th>Técnico(s)</th>
+                <th>ETA / Entrega</th>
+                <th>Total</th>
+                <th>Etapa</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tablaOrdenesBody">
+            <tr><td colspan="8" style="text-align:center; padding: 25px;">Cargando órdenes del taller...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL 1: CREAR NUEVA ORDEN POR PLACA -->
+<div class="modal" id="modalNuevaOrden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔧 Nueva Orden por Placa</h3>
+            <button class="close-btn" onclick="cerrarModal('modalNuevaOrden')">&times;</button>
+        </div>
+        <form id="formNuevaOrden">
+            <div class="form-group">
+                <label>1. Seleccionar Placa del Vehículo</label>
+                <select id="nuevaPlacaSelect" required onchange="alCambiarPlacaNueva()">
+                    <option value="">Seleccione una placa...</option>
+                </select>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Vehículo</label>
+                    <input type="text" id="nuevoInfoVehiculo" readonly placeholder="Auto-completado">
+                </div>
+                <div class="form-group">
+                    <label>Propietario</label>
+                    <input type="text" id="nuevoInfoCliente" readonly placeholder="Auto-completado">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Fecha de Ingreso</label>
+                    <input type="date" id="nuevaFechaIngreso" required>
+                </div>
+                <div class="form-group">
+                    <label>ETA (Entrega Estimada)</label>
+                    <input type="date" id="nuevaFechaEstimada" required>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Etapa Inicial</label>
+                    <select id="nuevoEstado" required>
+                        <option value="Recibido">Recibido</option>
+                        <option value="En latoneria">En latonería</option>
+                        <option value="En soldadura">En soldadura</option>
+                        <option value="En pintura">En pintura</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Técnico Inicial (Opcional)</label>
+                    <select id="nuevoTecnico">
+                        <option value="">Sin asignar aún</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:15px;">
+                <button type="button" class="btn btn-back" onclick="cerrarModal('modalNuevaOrden')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Crear y Agregar Repuestos/Servicios ➡</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 2: GESTIONAR DETALLE COMPLETO DE LA ORDEN -->
+<div class="modal" id="modalDetalleOrden">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3 id="detTitulo">🔧 Orden de Servicio</h3>
+            <button class="close-btn" onclick="cerrarModal('modalDetalleOrden')">&times;</button>
+        </div>
+
+        <!-- 1. Datos Generales y ETA -->
+        <div class="section-box">
+            <h4>1. Datos del Vehículo y Tiempo Estimado (ETA)</h4>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Vehículo y Placa</label>
+                    <input type="text" id="detVehiculo" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Propietario</label>
+                    <input type="text" id="detPropietario" readonly>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:10px; align-items:end;">
+                <div class="form-group" style="margin:0;">
+                    <label>Fecha Ingreso</label>
+                    <input type="date" id="detFechaIngreso">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>ETA (Fecha Estimada)</label>
+                    <input type="date" id="detFechaEstimada">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Etapa del Taller</label>
+                    <select id="detEstado">
+                        <option value="Recibido">Recibido</option>
+                        <option value="En latoneria">En latonería</option>
+                        <option value="En soldadura">En soldadura</option>
+                        <option value="En pintura">En pintura</option>
+                        <option value="Terminado">Terminado</option>
+                        <option value="Entregado">Entregado</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" onclick="guardarCabeceraOrden()">💾 Guardar</button>
+            </div>
+        </div>
+
+        <!-- 2. Técnicos Asignados -->
+        <div class="section-box">
+            <h4>2. Técnico(s) Asignado(s)</h4>
+            <div class="inline-add">
+                <select id="detSelectTecnico"></select>
+                <button class="btn btn-primary" onclick="asignarTecnicoAOrden()">+ Asignar Técnico</button>
+            </div>
+            <div id="detListaTecnicos"></div>
+        </div>
+
+        <!-- 3. Servicios de Taller -->
+        <div class="section-box">
+            <h4>3. Servicios de Latonería, Pintura y Soldadura</h4>
+            <div class="inline-add">
+                <select id="detSelectServicio"></select>
+                <input type="number" id="detCantServicio" value="1" min="1" title="Cantidad">
+                <button class="btn btn-primary" onclick="agregarServicioAOrden()">+ Agregar Servicio</button>
+            </div>
+            <table class="mini-table">
+                <thead><tr><th>Servicio</th><th>Cant.</th><th>Precio Unit.</th><th>Subtotal</th><th></th></tr></thead>
+                <tbody id="detTablaServicios"></tbody>
+            </table>
+        </div>
+
+        <!-- 4. Repuestos y Materiales -->
+        <div class="section-box">
+            <h4>4. Repuestos y Materiales Utilizados</h4>
+            <div class="inline-add">
+                <select id="detSelectMaterial"></select>
+                <input type="number" id="detCantMaterial" value="1" min="0.1" step="0.1" title="Cantidad">
+                <button class="btn btn-primary" onclick="agregarMaterialAOrden()">+ Usar Repuesto</button>
+            </div>
+            <table class="mini-table">
+                <thead><tr><th>Material / Repuesto</th><th>Cantidad</th><th>Precio Unit.</th><th>Subtotal</th><th></th></tr></thead>
+                <tbody id="detTablaMateriales"></tbody>
+            </table>
+        </div>
+
+        <div class="total-banner">
+            <span id="detTotalTexto">💰 TOTAL ESTIMADO: $0</span>
+            <button class="btn btn-back" onclick="cerrarModal('modalDetalleOrden')">Cerrar Ventana</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 3: CATÁLOGOS DEL TALLER -->
+<div class="modal" id="modalCatalogos">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3>⚙️ Catálogos del Taller (Técnicos, Servicios y Repuestos)</h3>
+            <button class="close-btn" onclick="cerrarModal('modalCatalogos')">&times;</button>
+        </div>
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="section-box">
+                <h4>👷 Nuevo Técnico</h4>
+                <div class="form-group"><label>Nombre</label><input type="text" id="catEmpNombre" placeholder="Ej: Pedro Díaz"></div>
+                <div class="form-group"><label>Cargo / Especialidad</label><input type="text" id="catEmpCargo" placeholder="Ej: Pintor / Latonero"></div>
+                <button class="btn btn-primary" style="width:100%;" onclick="crearEmpleado()">+ Guardar Técnico</button>
+            </div>
+            <div class="section-box">
+                <h4>🛠️ Nuevo Servicio</h4>
+                <div class="form-group"><label>Descripción</label><input type="text" id="catServDesc" placeholder="Ej: Polichado General"></div>
+                <div class="form-group"><label>Precio ($)</label><input type="number" id="catServPrecio" placeholder="120000"></div>
+                <button class="btn btn-primary" style="width:100%;" onclick="crearServicio()">+ Guardar Servicio</button>
+            </div>
+            <div class="section-box">
+                <h4>📦 Nuevo Repuesto/Material</h4>
+                <div class="form-group"><label>Nombre</label><input type="text" id="catMatNombre" placeholder="Ej: Barniz Automotriz"></div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Unidad</label><input type="text" id="catMatUnidad" placeholder="Litro / Und"></div>
+                    <div class="form-group"><label>Precio ($)</label><input type="number" id="catMatPrecio" placeholder="65000"></div>
+                </div>
+                <button class="btn btn-primary" style="width:100%;" onclick="crearMaterial()">+ Guardar Material</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (!sessionStorage.getItem('usuarioLogueado')) window.location.replace('login.html');
+
+    let mapaClientes = {}, mapaVehiculos = {}, mapaVehiculosPorPlaca = {};
+    let listaVehiculos = [], listaOrdenes = [], resumenOrdenes = {};
+    let catalogos = { empleados: [], servicios: [], materiales: [] };
+    let ordenActual = null;
+
+    const formatoCOP = (n) => '$' + Number(n || 0).toLocaleString('es-CO');
+
+    async function cargarTodo() {
+        try {
+            const [resCli, resVeh, resOrd, resCat, resRes] = await Promise.all([
+                fetch('/manotas_reparations/api/clientes'),
+                fetch('/manotas_reparations/api/vehiculos'),
+                fetch('/manotas_reparations/api/ordenes'),
+                fetch('/manotas_reparations/api/taller/catalogos'),
+                fetch('/manotas_reparations/api/taller/resumen')
+            ]);
+
+            const dCli = await resCli.json();
+            const dVeh = await resVeh.json();
+            const dOrd = await resOrd.json();
+            const dCat = await resCat.json();
+            const dRes = await resRes.json();
+
+            mapaClientes = {};
+            if (dCli.ok && dCli.data) dCli.data.forEach(c => mapaClientes[c.id_cliente] = `${c.nombres} ${c.apellidos}`);
+
+            mapaVehiculos = {}; mapaVehiculosPorPlaca = {};
+            listaVehiculos = (dVeh.ok && dVeh.data) ? dVeh.data : [];
+            listaVehiculos.forEach(v => {
+                mapaVehiculos[v.idVehiculo] = v;
+                mapaVehiculosPorPlaca[v.placa.toUpperCase()] = v;
+            });
+
+            listaOrdenes = (dOrd.ok && dOrd.data) ? dOrd.data : [];
+            if (dCat.ok && dCat.data) catalogos = dCat.data;
+            resumenOrdenes = (dRes.ok && dRes.data) ? dRes.data : {};
+
+            filtrarTabla();
+            revisarParametroPlaca();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    let parametroRevisado = false;
+    function revisarParametroPlaca() {
+        if (parametroRevisado) return;
+        parametroRevisado = true;
+        const params = new URLSearchParams(window.location.search);
+        const placaUrl = params.get('placa');
+        if (placaUrl) {
+            abrirModalNueva(placaUrl.toUpperCase());
+        }
+    }
+
+    function filtrarTabla() {
+        const q = document.getElementById('buscador').value.trim().toLowerCase();
+        const est = document.getElementById('filtroEstado').value.toLowerCase();
+
+        const filtradas = listaOrdenes.filter(o => {
+            const veh = mapaVehiculos[o.idVehiculo];
+            const cli = (mapaClientes[o.idCliente] || '').toLowerCase();
+            const placa = veh ? veh.placa.toLowerCase() : '';
+            const marca = veh ? veh.marca.toLowerCase() : '';
+            const coincideTexto = !q || placa.includes(q) || marca.includes(q) || cli.includes(q);
+            const coincideEstado = !est || (o.estado || '').toLowerCase() === est;
+            return coincideTexto && coincideEstado;
+        });
+
+        const tbody = document.getElementById('tablaOrdenesBody');
+        tbody.innerHTML = '';
+
+        if (filtradas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 25px; color:#6b7280;">No se encontraron órdenes con esos filtros.</td></tr>';
+            return;
+        }
+
+        filtradas.forEach(o => {
+            const veh = mapaVehiculos[o.idVehiculo];
+            const infoVeh = veh ? `<span class="placa-tag">${veh.placa}</span> ${veh.marca} (${veh.modelo})` : `Vehículo #${o.idVehiculo}`;
+            const prop = mapaClientes[o.idCliente] || `Cliente #${o.idCliente}`;
+            const res = resumenOrdenes[o.idOrden] || { tecnicos: [], total: 0 };
+            const tecHtml = res.tecnicos.length > 0 ? res.tecnicos.join('<br>') : '<span style="color:#9ca3af;">Sin asignar</span>';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>#${o.idOrden}</strong></td>
+                    <td>${infoVeh}</td>
+                    <td><strong>${prop}</strong></td>
+                    <td style="font-size:12px;">${tecHtml}</td>
+                    <td>${formatoEta(o.fechaEstimada, o.estado)}</td>
+                    <td><strong>${formatoCOP(res.total)}</strong></td>
+                    <td>${badgeEstado(o.estado)}</td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn btn-info" onclick="abrirDetalleOrden(${o.idOrden})">👁️ Gestionar</button>
+                        <button class="btn btn-danger" onclick="eliminarOrden(${o.idOrden})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function formatoEta(fechaEst, estado) {
+        if (!fechaEst) return '<span class="eta-tag">Sin ETA</span>';
+        if (estado === 'Terminado' || estado === 'Entregado') return `<span>${fechaEst}</span><span class="eta-tag eta-ok">Completada</span>`;
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+        const target = new Date(fechaEst + 'T00:00:00');
+        const diffDias = Math.round((target - hoy) / (1000 * 60 * 60 * 24));
+        if (diffDias < 0) return `<span>${fechaEst}</span><span class="eta-tag eta-urgente">Atrasada (${Math.abs(diffDias)}d)</span>`;
+        if (diffDias === 0) return `<span>${fechaEst}</span><span class="eta-tag eta-urgente">Entrega HOY</span>`;
+        if (diffDias === 1) return `<span>${fechaEst}</span><span class="eta-tag eta-ok">Mañana</span>`;
+        return `<span>${fechaEst}</span><span class="eta-tag eta-ok">Faltan ${diffDias} días</span>`;
+    }
+
+    function badgeEstado(estado) {
+        const est = (estado || '').toLowerCase();
+        let cls = 'badge-recibido';
+        if (est.includes('latoneria')) cls = 'badge-latoneria';
+        else if (est.includes('soldadura')) cls = 'badge-soldadura';
+        else if (est.includes('pintura')) cls = 'badge-pintura';
+        else if (est.includes('terminado')) cls = 'badge-terminado';
+        else if (est.includes('entregado')) cls = 'badge-entregado';
+        return `<span class="badge ${cls}">${estado}</span>`;
+    }
+
+    // ================= MODAL NUEVA ORDEN =================
+    function abrirModalNueva(placaPrevia) {
+        const selPlaca = document.getElementById('nuevaPlacaSelect');
+        selPlaca.innerHTML = '<option value="">Seleccione una placa...</option>';
+        listaVehiculos.forEach(v => {
+            selPlaca.innerHTML += `<option value="${v.placa}">${v.placa} — ${v.marca} (${v.modelo})</option>`;
+        });
+
+        const selTec = document.getElementById('nuevoTecnico');
+        selTec.innerHTML = '<option value="">Sin asignar aún</option>';
+        catalogos.empleados.forEach(e => {
+            selTec.innerHTML += `<option value="${e.idEmpleado}">${e.nombre} (${e.cargo})</option>`;
+        });
+
+        const hoy = new Date();
+        const eta = new Date(); eta.setDate(hoy.getDate() + 3);
+        document.getElementById('nuevaFechaIngreso').value = hoy.toISOString().split('T')[0];
+        document.getElementById('nuevaFechaEstimada').value = eta.toISOString().split('T')[0];
+        document.getElementById('nuevoInfoVehiculo').value = '';
+        document.getElementById('nuevoInfoCliente').value = '';
+
+        if (placaPrevia && mapaVehiculosPorPlaca[placaPrevia]) {
+            selPlaca.value = mapaVehiculosPorPlaca[placaPrevia].placa;
+            alCambiarPlacaNueva();
+        }
+        document.getElementById('modalNuevaOrden').style.display = 'flex';
+    }
+
+    function alCambiarPlacaNueva() {
+        const placa = document.getElementById('nuevaPlacaSelect').value.toUpperCase();
+        const v = mapaVehiculosPorPlaca[placa];
+        if (v) {
+            document.getElementById('nuevoInfoVehiculo').value = `${v.marca} (${v.modelo})`;
+            document.getElementById('nuevoInfoCliente').value = mapaClientes[v.idCliente] || `Cliente #${v.idCliente}`;
+        } else {
+            document.getElementById('nuevoInfoVehiculo').value = '';
+            document.getElementById('nuevoInfoCliente').value = '';
+        }
+    }
+
+    document.getElementById('formNuevaOrden').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const placa = document.getElementById('nuevaPlacaSelect').value.toUpperCase();
+        const veh = mapaVehiculosPorPlaca[placa];
+        if (!veh) return alert('Seleccione un vehículo válido.');
+
+        const payload = {
+            fechaIngreso: document.getElementById('nuevaFechaIngreso').value,
+            fechaEstimada: document.getElementById('nuevaFechaEstimada').value,
+            estado: document.getElementById('nuevoEstado').value,
+            idCliente: veh.idCliente,
+            idVehiculo: veh.idVehiculo
+        };
+
+        const res = await fetch('/manotas_reparations/api/ordenes', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return alert('Error: ' + data.mensaje);
+
+        const nuevaId = data.data.idOrden;
+        const idTec = document.getElementById('nuevoTecnico').value;
+        if (idTec && nuevaId > 0) {
+            await fetch(`/manotas_reparations/api/taller/ordenes/${nuevaId}/tecnicos`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idEmpleado: parseInt(idTec) })
+            });
+        }
+
+        cerrarModal('modalNuevaOrden');
+        await cargarTodo();
+        if (nuevaId > 0) abrirDetalleOrden(nuevaId);
+    });
+
+    // ================= MODAL DETALLE COMPLETO =================
+    async function abrirDetalleOrden(idOrden) {
+        ordenActual = listaOrdenes.find(o => o.idOrden === idOrden);
+        if (!ordenActual) return;
+
+        const veh = mapaVehiculos[ordenActual.idVehiculo];
+        document.getElementById('detTitulo').textContent = `🔧 Orden de Servicio #${ordenActual.idOrden} — Placa: ${veh ? veh.placa : ''}`;
+        document.getElementById('detVehiculo').value = veh ? `${veh.placa} - ${veh.marca} (${veh.modelo})` : `Vehículo #${ordenActual.idVehiculo}`;
+        document.getElementById('detPropietario').value = mapaClientes[ordenActual.idCliente] || `Cliente #${ordenActual.idCliente}`;
+        document.getElementById('detFechaIngreso').value = ordenActual.fechaIngreso || '';
+        document.getElementById('detFechaEstimada').value = ordenActual.fechaEstimada || '';
+        document.getElementById('detEstado').value = ordenActual.estado || 'Recibido';
+
+        llenarSelectsDetalle();
+        await cargarDetalleOrden();
+        document.getElementById('modalDetalleOrden').style.display = 'flex';
+    }
+
+    function llenarSelectsDetalle() {
+        const sTec = document.getElementById('detSelectTecnico');
+        sTec.innerHTML = '<option value="">Seleccione un técnico...</option>';
+        catalogos.empleados.forEach(e => sTec.innerHTML += `<option value="${e.idEmpleado}">${e.nombre} (${e.cargo})</option>`);
+
+        const sServ = document.getElementById('detSelectServicio');
+        sServ.innerHTML = '<option value="">Seleccione un servicio...</option>';
+        catalogos.servicios.forEach(s => sServ.innerHTML += `<option value="${s.idServicio}">${s.descripcion} (${formatoCOP(s.precio)})</option>`);
+
+        const sMat = document.getElementById('detSelectMaterial');
+        sMat.innerHTML = '<option value="">Seleccione un repuesto/material...</option>';
+        catalogos.materiales.forEach(m => sMat.innerHTML += `<option value="${m.idMaterial}">${m.nombre} (${formatoCOP(m.precioUnitario)} / ${m.unidad})</option>`);
+    }
+
+    async function cargarDetalleOrden() {
+        const res = await fetch(`/manotas_reparations/api/taller/ordenes/${ordenActual.idOrden}`);
+        const data = await res.json();
+        if (!data.ok) return;
+
+        // Técnicos
+        const divTec = document.getElementById('detListaTecnicos');
+        divTec.innerHTML = data.data.tecnicos.length === 0 ? '<span style="color:#9ca3af; font-size:12px;">Sin técnicos asignados</span>' : '';
+        data.data.tecnicos.forEach(t => {
+            divTec.innerHTML += `<span class="chip">👷 ${t.nombre} (${t.cargo}) <button onclick="quitarItem('tecnicos', ${t.idAsignacion})">&times;</button></span>`;
+        });
+
+        // Servicios
+        let total = 0;
+        const tbServ = document.getElementById('detTablaServicios');
+        tbServ.innerHTML = data.data.servicios.length === 0 ? '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Sin servicios registrados</td></tr>' : '';
+        data.data.servicios.forEach(s => {
+            total += s.subtotal;
+            tbServ.innerHTML += `<tr><td>${s.descripcion}</td><td>${s.cantidad}</td><td>${formatoCOP(s.precio)}</td><td><strong>${formatoCOP(s.subtotal)}</strong></td><td><button class="btn btn-danger" onclick="quitarItem('servicios', ${s.idDetalle})">🗑️</button></td></tr>`;
+        });
+
+        // Materiales
+        const tbMat = document.getElementById('detTablaMateriales');
+        tbMat.innerHTML = data.data.materiales.length === 0 ? '<tr><td colspan="5" style="text-align:center; color:#9ca3af;">Sin repuestos ni materiales registrados</td></tr>' : '';
+        data.data.materiales.forEach(m => {
+            total += m.subtotal;
+            tbMat.innerHTML += `<tr><td>${m.nombre}</td><td>${m.cantidadUtilizada} ${m.unidad}</td><td>${formatoCOP(m.precioUnitario)}</td><td><strong>${formatoCOP(m.subtotal)}</strong></td><td><button class="btn btn-danger" onclick="quitarItem('materiales', ${m.idUsoMaterial})">🗑️</button></td></tr>`;
+        });
+
+        document.getElementById('detTotalTexto').textContent = `💰 TOTAL ESTIMADO DE LA ORDEN: ${formatoCOP(total)}`;
+    }
+
+    async function guardarCabeceraOrden() {
+        const payload = {
+            fechaIngreso: document.getElementById('detFechaIngreso').value,
+            fechaEstimada: document.getElementById('detFechaEstimada').value,
+            estado: document.getElementById('detEstado').value,
+            idCliente: ordenActual.idCliente,
+            idVehiculo: ordenActual.idVehiculo
+        };
+        const res = await fetch(`/manotas_reparations/api/ordenes/${ordenActual.idOrden}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+            alert('¡Datos y ETA actualizados!');
+            await cargarTodo();
+        } else alert('Error: ' + data.mensaje);
+    }
+
+    async function asignarTecnicoAOrden() {
+        const idEmpleado = document.getElementById('detSelectTecnico').value;
+        if (!idEmpleado) return alert('Seleccione un técnico.');
+        const res = await fetch(`/manotas_reparations/api/taller/ordenes/${ordenActual.idOrden}/tecnicos`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idEmpleado: parseInt(idEmpleado) })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.mensaje);
+        await cargarDetalleOrden();
+        cargarTodo();
+    }
+
+    async function agregarServicioAOrden() {
+        const idServicio = document.getElementById('detSelectServicio').value;
+        const cantidad = parseInt(document.getElementById('detCantServicio').value);
+        if (!idServicio || cantidad <= 0) return alert('Seleccione un servicio y cantidad válida.');
+        const res = await fetch(`/manotas_reparations/api/taller/ordenes/${ordenActual.idOrden}/servicios`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idServicio: parseInt(idServicio), cantidad })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.mensaje);
+        await cargarDetalleOrden();
+        cargarTodo();
+    }
+
+    async function agregarMaterialAOrden() {
+        const idMaterial = document.getElementById('detSelectMaterial').value;
+        const cantidad = parseFloat(document.getElementById('detCantMaterial').value);
+        if (!idMaterial || cantidad <= 0) return alert('Seleccione un repuesto/material y cantidad válida.');
+        const res = await fetch(`/manotas_reparations/api/taller/ordenes/${ordenActual.idOrden}/materiales`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idMaterial: parseInt(idMaterial), cantidad })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.mensaje);
+        await cargarDetalleOrden();
+        cargarTodo();
+    }
+
+    async function quitarItem(tipo, id) {
+        const res = await fetch(`/manotas_reparations/api/taller/${tipo}/${id}`, { method: 'DELETE' });
+        if (res.ok) { await cargarDetalleOrden(); cargarTodo(); }
+    }
+
+    async function eliminarOrden(idOrden) {
+        if (!confirm(`¿Eliminar la orden #${idOrden}?`)) return;
+        const res = await fetch(`/manotas_reparations/api/ordenes/${idOrden}`, { method: 'DELETE' });
+        if (res.ok) cargarTodo();
+    }
+
+    // ================= CATÁLOGOS =================
+    function abrirCatalogos() { document.getElementById('modalCatalogos').style.display = 'flex'; }
+
+    async function crearEmpleado() {
+        const nombre = document.getElementById('catEmpNombre').value;
+        const cargo = document.getElementById('catEmpCargo').value;
+        const res = await fetch('/manotas_reparations/api/taller/empleados', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, cargo })
+        });
+        const d = await res.json();
+        alert(d.mensaje);
+        if (res.ok) { document.getElementById('catEmpNombre').value = ''; document.getElementById('catEmpCargo').value = ''; cargarTodo(); }
+    }
+
+    async function crearServicio() {
+        const descripcion = document.getElementById('catServDesc').value;
+        const precio = parseFloat(document.getElementById('catServPrecio').value);
+        const res = await fetch('/manotas_reparations/api/taller/servicios', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ descripcion, precio })
+        });
+        const d = await res.json();
+        alert(d.mensaje);
+        if (res.ok) { document.getElementById('catServDesc').value = ''; document.getElementById('catServPrecio').value = ''; cargarTodo(); }
+    }
+
+    async function crearMaterial() {
+        const nombre = document.getElementById('catMatNombre').value;
+        const unidad = document.getElementById('catMatUnidad').value;
+        const precioUnitario = parseFloat(document.getElementById('catMatPrecio').value);
+        const res = await fetch('/manotas_reparations/api/taller/materiales', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, unidad, precioUnitario })
+        });
+        const d = await res.json();
+        alert(d.mensaje);
+        if (res.ok) { document.getElementById('catMatNombre').value = ''; document.getElementById('catMatUnidad').value = ''; document.getElementById('catMatPrecio').value = ''; cargarTodo(); }
+    }
+
+    function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    cargarTodo();
+</script>
+
+</body>
+</html>

@@ -7,13 +7,13 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f3f4f6; display: flex; height: 100vh; }
-        .sidebar { width: 260px; background-color: #1f2937; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+        .sidebar { width: 260px; background-color: #1f2937; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; flex-shrink: 0; }
         .sidebar-header h2 { font-size: 20px; margin-bottom: 30px; color: #60a5fa; }
         .sidebar-menu { list-style: none; flex-grow: 1; }
         .sidebar-menu li { margin-bottom: 15px; }
         .sidebar-menu a { color: #d1d5db; text-decoration: none; font-size: 16px; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s, color 0.3s; }
         .sidebar-menu a:hover, .sidebar-menu a.active { background-color: #374151; color: white; }
-        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s; }
+        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; transition: background 0.3s; cursor: pointer; }
         .sidebar-footer a:hover { background-color: rgba(239, 68, 68, 0.1); }
         .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
         .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
@@ -23,13 +23,12 @@
         .table-container { background: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); overflow: hidden; }
         table { width: 100%; border-collapse: collapse; text-align: left; }
         th, td { padding: 15px 20px; border-bottom: 1px solid #e5e7eb; }
-        th { background-color: #f9fafb; color: #374151; font-weight: 600; }
+        th { background-color: #1e3a8a; color: white; font-weight: 600; }
         td { color: #4b5563; }
         tr:hover { background-color: #f9fafb; }
         .actions-btn { padding: 6px 12px; border-radius: 4px; font-size: 13px; border: none; cursor: pointer; font-weight: 600; margin-right: 5px; }
         .btn-edit { background-color: #e0e7ff; color: #3730a3; }
         .btn-delete { background-color: #fee2e2; color: #991b1b; }
-        /* Modal */
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
         .modal-content { background: white; padding: 30px; border-radius: 10px; width: 100%; max-width: 450px; }
         .modal-content h2 { margin-bottom: 20px; color: #1f2937; }
@@ -49,11 +48,11 @@
             <li><a href="dashboard.html">🏠 Inicio / Dashboard</a></li>
             <li><a href="clientes.html" class="active">👥 Gestión de Clientes</a></li>
             <li><a href="vehiculos.html">🚗 Gestión de Vehículos</a></li>
-            <li><a href="#" onclick="alert('Módulo en desarrollo')">🔧 Órdenes de Reparación</a></li>
+            <li><a href="ordenes.html">🔧 Órdenes de Reparación</a></li>
         </ul>
     </div>
     <div class="sidebar-footer">
-        <a href="login.html" onclick="sessionStorage.clear()">🚪 Cerrar Sesión</a>
+        <a onclick="sessionStorage.clear(); window.location.replace('login.html')">🚪 Cerrar Sesión</a>
     </div>
 </div>
 
@@ -117,11 +116,18 @@
 </div>
 
 <script>
+    if (!sessionStorage.getItem('usuarioLogueado')) {
+        window.location.replace('login.html');
+    }
+
+    const API_URL = '/manotas_reparations/api/clientes';
     let listaClientes = [];
 
     async function cargarClientes() {
-        const res = await fetch('/api/clientes');
-        listaClientes = await res.json();
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        listaClientes = (json.ok && Array.isArray(json.data)) ? json.data : [];
+
         const tbody = document.getElementById('tablaClientes');
         tbody.innerHTML = '';
 
@@ -135,8 +141,8 @@
                 <tr>
                     <td>${c.id_cliente}</td>
                     <td>${c.nombres} ${c.apellidos}</td>
-                    <td>${c.telefono}</td>
-                    <td>${c.correo}</td>
+                    <td>${c.telefono || ''}</td>
+                    <td>${c.correo || ''}</td>
                     <td>${c.direccion}</td>
                     <td>
                         <button class="actions-btn btn-edit" onclick="abrirModalEditar(${c.id_cliente})">Editar</button>
@@ -161,8 +167,8 @@
         document.getElementById('id_cliente').value = c.id_cliente;
         document.getElementById('nombres').value = c.nombres;
         document.getElementById('apellidos').value = c.apellidos;
-        document.getElementById('telefono').value = c.telefono;
-        document.getElementById('correo').value = c.correo;
+        document.getElementById('telefono').value = c.telefono || '';
+        document.getElementById('correo').value = c.correo || '';
         document.getElementById('direccion').value = c.direccion;
         document.getElementById('modalCliente').style.display = 'flex';
     }
@@ -174,36 +180,39 @@
     document.getElementById('formCliente').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('id_cliente').value;
-        const datos = new URLSearchParams({
-            id_cliente: id,
-            nombres: document.getElementById('nombres').value,
-            apellidos: document.getElementById('apellidos').value,
-            telefono: document.getElementById('telefono').value,
-            correo: document.getElementById('correo').value,
-            direccion: document.getElementById('direccion').value
-        });
+        const payload = {
+            nombres: document.getElementById('nombres').value.trim(),
+            apellidos: document.getElementById('apellidos').value.trim(),
+            telefono: document.getElementById('telefono').value.trim(),
+            correo: document.getElementById('correo').value.trim(),
+            direccion: document.getElementById('direccion').value.trim()
+        };
 
-        const res = await fetch('/api/clientes', {
+        const url = id ? `${API_URL}/${id}` : API_URL;
+        const res = await fetch(url, {
             method: id ? 'PUT' : 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: datos
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
         });
 
         const data = await res.json();
-        if (data.ok) {
+        if (res.ok && data.ok) {
             cerrarModal();
             cargarClientes();
         } else {
-            alert('Error al guardar el cliente.');
+            alert(data.mensaje || 'Error al guardar el cliente.');
         }
     });
 
     async function eliminarCliente(id) {
         if (!confirm('¿Está seguro de eliminar el cliente ID ' + id + '?')) return;
-        const res = await fetch('/api/clientes?id=' + id, { method: 'DELETE' });
+        const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
         const data = await res.json();
-        if (data.ok) cargarClientes();
-        else alert('No se pudo eliminar (verifique que no tenga vehículos asociados).');
+        if (res.ok && data.ok) {
+            cargarClientes();
+        } else {
+            alert(data.mensaje || 'Error al eliminar el cliente.');
+        }
     }
 
     cargarClientes();
