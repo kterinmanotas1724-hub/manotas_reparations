@@ -4,61 +4,100 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Manotas Reparations</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #1a2230; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
-        .login-card { background: #ffffff; padding: 40px 30px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
-        .login-card h2 { margin-bottom: 8px; color: #1e293b; font-size: 24px; }
-        .login-card p.subtitle { color: #64748b; font-size: 14px; margin-bottom: 25px; }
-        .form-group { text-align: left; margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-        .form-group input { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; }
-        .form-group input:focus { border-color: #2563eb; ring: 2px solid #93c5fd; }
-        .btn-submit { width: 100%; padding: 12px; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
-        .btn-submit:hover { background: #1d4ed8; }
-        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
-        .alert { display: none; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; }
-        .alert-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
-        .alert-success { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .footer-text { margin-top: 25px; font-size: 12px; color: #94a3b8; }
-    </style>
+
+    <!-- Framework Front-end: Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Librería de Iconos: Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Estilos corporativos del proyecto -->
+    <link rel="stylesheet" href="css/manotas-theme.css">
 </head>
-<body>
+<body class="login-bg d-flex align-items-center justify-content-center p-3">
 
-<div class="login-card">
-    <h2>🛠️ Manotas Reparations</h2>
-    <p class="subtitle">Inicie sesión para acceder al sistema</p>
-
-    <div id="alertBox" class="alert"></div>
-
-    <form id="loginForm">
-        <div class="form-group">
-            <label for="usuario">Usuario</label>
-            <input type="text" id="usuario" name="usuario" placeholder="Ej: amanotash" required autocomplete="username">
+<main class="w-100" style="max-width: 420px;">
+    <div class="card login-card p-4 p-md-5 bg-white">
+        <!-- Encabezado con identidad del taller -->
+        <div class="text-center mb-4">
+            <div class="brand-badge mb-3">
+                <i class="bi bi-wrench-adjustable-circle-fill"></i>
+            </div>
+            <h1 class="h4 fw-bold text-dark mb-1">Manotas Reparations</h1>
+            <span class="badge rounded-pill text-bg-light border text-secondary mb-2">
+                    Latonería · Pintura · Soldadura
+                </span>
+            <p class="text-muted small mb-0">Inicie sesión para acceder al sistema</p>
         </div>
 
-        <div class="form-group">
-            <label for="contrasena">Contraseña</label>
-            <input type="password" id="contrasena" name="contrasena" placeholder="••••" required autocomplete="current-password">
-        </div>
+        <!-- Caja de alertas dinámicas -->
+        <div id="alertBox" class="alert d-none small py-2" role="alert"></div>
 
-        <button type="submit" id="btnIngresar" class="btn-submit">Ingresar</button>
-    </form>
+        <!-- Formulario de autenticación -->
+        <form id="loginForm" novalidate>
+            <div class="mb-3">
+                <label for="usuario" class="form-label fw-semibold small text-secondary">Usuario</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person-fill text-secondary"></i></span>
+                    <input type="text" class="form-control" id="usuario" name="usuario"
+                           placeholder="Ej: amanotash" required autocomplete="username">
+                </div>
+            </div>
 
-    <p class="footer-text">© 2026 Manotas Reparations - Sistema de Gestión</p>
-</div>
+            <div class="mb-4">
+                <label for="contrasena" class="form-label fw-semibold small text-secondary">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-secondary"></i></span>
+                    <input type="password" class="form-control" id="contrasena" name="contrasena"
+                           placeholder="••••" required autocomplete="current-password">
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                            title="Mostrar u ocultar contraseña">
+                        <i class="bi bi-eye" id="iconoOjo"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btnIngresar" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar
+            </button>
+        </form>
+
+        <hr class="my-4 text-muted">
+        <p class="text-center text-muted small mb-0">
+            © 2026 Manotas Reparations · Sistema de Gestión
+        </p>
+    </div>
+</main>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+    /**
+     * Lógica de autenticación del módulo Login - Manotas Reparations
+     * Consume el endpoint REST: POST /manotas_reparations/api/auth/login
+     */
+    'use strict';
+
     const form = document.getElementById('loginForm');
     const alertBox = document.getElementById('alertBox');
     const btn = document.getElementById('btnIngresar');
+    const inputContrasena = document.getElementById('contrasena');
+    const togglePassword = document.getElementById('togglePassword');
+    const iconoOjo = document.getElementById('iconoOjo');
 
+    // Mostrar u ocultar contraseña al hacer clic en el botón del ojo
+    togglePassword.addEventListener('click', () => {
+        const esPassword = inputContrasena.type === 'password';
+        inputContrasena.type = esPassword ? 'text' : 'password';
+        iconoOjo.className = esPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+
+    // Manejo del envío del formulario de inicio de sesión
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        alertBox.style.display = 'none';
+        alertBox.classList.add('d-none');
 
         const usuario = document.getElementById('usuario').value.trim();
-        const contrasena = document.getElementById('contrasena').value.trim();
+        const contrasena = inputContrasena.value.trim();
 
         if (!usuario || !contrasena) {
             mostrarMensaje('Por favor diligencie usuario y contraseña.', 'error');
@@ -66,7 +105,7 @@
         }
 
         btn.disabled = true;
-        btn.textContent = 'Verificando...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verificando...';
 
         try {
             // Conexión directa a tu API REST de autenticación
@@ -83,7 +122,6 @@
                 // Guarda la sesión en el navegador
                 sessionStorage.setItem('usuarioLogueado', JSON.stringify(data.data));
 
-                // Redirige al listado de clientes tras 1 segundo
                 setTimeout(() => {
                     window.location.href = '/manotas_reparations/dashboard.html';
                 }, 1000);
@@ -95,16 +133,19 @@
             mostrarMensaje('Error de conexión con el servidor. Verifique Tomcat.', 'error');
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Ingresar';
+            btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Ingresar';
         }
     });
 
+    /**
+     * Muestra mensajes de validación o respuesta del servidor.
+     * @param {string} texto - Mensaje a mostrar.
+     * @param {string} tipo - 'success' o 'error'.
+     */
     function mostrarMensaje(texto, tipo) {
         alertBox.textContent = texto;
-        alertBox.className = 'alert ' + (tipo === 'success' ? 'alert-success' : 'alert-error');
-        alertBox.style.display = 'block';
+        alertBox.className = 'alert small py-2 ' + (tipo === 'success' ? 'alert-success' : 'alert-danger');
     }
-    
 </script>
 
 </body>

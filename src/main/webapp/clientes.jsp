@@ -7,131 +7,177 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Clientes - Manotas Reparations</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f3f4f6; display: flex; height: 100vh; }
 
-        /* Barra lateral profesional idéntica a Vehículos */
-        .sidebar { width: 260px; background-color: #1f2937; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; flex-shrink: 0; }
-        .sidebar-header h2 { font-size: 20px; margin-bottom: 30px; color: #60a5fa; }
-        .sidebar-menu { list-style: none; flex-grow: 1; }
-        .sidebar-menu li { margin-bottom: 15px; }
-        .sidebar-menu a { color: #d1d5db; text-decoration: none; font-size: 16px; display: block; padding: 10px 15px; border-radius: 6px; transition: 0.3s; }
-        .sidebar-menu a:hover, .sidebar-menu a.active { background-color: #374151; color: white; }
-        .sidebar-footer a { color: #ef4444; text-decoration: none; font-weight: 600; display: block; padding: 10px 15px; border-radius: 6px; cursor: pointer; transition: 0.3s; }
-        .sidebar-footer a:hover { background-color: rgba(239, 68, 68, 0.1); }
-
-        /* Contenido principal */
-        .main-content { flex-grow: 1; padding: 40px; overflow-y: auto; }
-        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .header-top h1 { color: #1f2937; font-size: 26px; }
-        .header-top p { color: #6b7280; font-size: 14px; margin-top: 4px; }
-        .header-actions { display: flex; gap: 10px; }
-
-        /* Botones estilo Dashboard */
-        .btn { padding: 10px 18px; border-radius: 6px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; transition: 0.2s; }
-        .btn-primary { background-color: #2563eb; color: white; }
-        .btn-primary:hover { background-color: #1d4ed8; }
-        .btn-back { background-color: #e5e7eb; color: #374151; }
-        .btn-back:hover { background-color: #d1d5db; }
-        .btn-action-del { background-color: #dc2626; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; }
-        .btn-action-del:hover { background-color: #b91c1c; }
-        .btn-action-edit { background-color: #f59e0b; color: white; padding: 6px 12px; font-size: 13px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; margin-right: 5px; }
-        .btn-action-edit:hover { background-color: #d97706; }
-
-        /* Tarjeta y Tabla moderna */
-        .table-container { background: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th { background-color: #1e3a8a; color: white; padding: 14px 18px; font-size: 14px; font-weight: 600; }
-        td { padding: 14px 18px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; }
-        tr:hover { background-color: #f9fafb; }
-
-        .badge-id { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
-        .contact-info { display: flex; flex-direction: column; gap: 2px; }
-        .contact-tel { font-weight: 600; color: #1f2937; }
-        .contact-email { color: #6b7280; font-size: 13px; }
-    </style>
+    <!-- Framework Front-end: Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Librería de Iconos: Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Estilos corporativos del proyecto -->
+    <link rel="stylesheet" href="css/manotas-theme.css">
 </head>
 <body>
 
-<!-- Menú lateral unificado -->
-<div class="sidebar">
-    <div class="sidebar-header">
-        <h2>🛠️ Manotas</h2>
-        <ul class="sidebar-menu">
-            <li><a href="dashboard.html">🏠 Inicio / Dashboard</a></li>
-            <li><a href="ClienteServlet?accion=listar" class="active">👥 Gestión de Clientes</a></li>
-            <li><a href="vehiculos.html">🚗 Gestión de Vehículos</a></li>
-            <li><a href="ordenes.html">🔧 Órdenes de Reparación</a></li>
-        </ul>
-    </div>
-    <div class="sidebar-footer">
-        <a onclick="cerrarSesion()">🚪 Cerrar Sesión</a>
-    </div>
-</div>
-
-<!-- Contenido Principal -->
-<div class="main-content">
-    <div class="header-top">
+<div class="d-flex flex-column flex-lg-row min-vh-100">
+    <!-- Barra lateral de navegación (Sidebar unificado) -->
+    <aside class="sidebar-mr text-white d-flex flex-column justify-content-between p-3 pb-5 shadow">
         <div>
-            <h1>👥 Gestión de Clientes</h1>
-            <p>Directorio y base de datos de propietarios del taller automotriz</p>
-        </div>
-        <div class="header-actions">
-            <a href="dashboard.html" class="btn btn-back">⬅ Volver al Dashboard</a>
-            <a href="formularioCliente.jsp" class="btn btn-primary">+ Nuevo Cliente</a>
-        </div>
-    </div>
+            <!-- Marca del taller -->
+            <div class="d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom border-secondary">
+                    <span class="badge bg-warning text-dark p-2 fs-6">
+                        <i class="bi bi-tools"></i>
+                    </span>
+                <div>
+                    <div class="fw-bold lh-sm">Manotas</div>
+                    <small class="text-info fw-semibold">Reparations</small>
+                </div>
+            </div>
 
-    <div class="table-container">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombres y Apellidos</th>
-                <th>Teléfono</th>
-                <th>Correo Electrónico</th>
-                <th>Dirección</th>
-                <th>Acciones</th>
-            </tr>
-            </thead>
-            <tbody>
-            <%
-                List<Clientes> lista = (List<Clientes>) request.getAttribute("listaClientes");
-                if (lista != null && !lista.isEmpty()) {
-                    for (Clientes c : lista) {
-            %>
-            <tr>
-                <td><span class="badge-id">#<%= c.getId_cliente() %></span></td>
-                <td><strong style="color: #111827;"><%= c.getNombres() %> <%= c.getApellidos() %></strong></td>
-                <td><%= (c.getTelefono() != null && !c.getTelefono().isEmpty()) ? c.getTelefono() : "<span style='color:#9ca3af;'>-</span>" %></td>
-                <td><%= (c.getCorreo() != null && !c.getCorreo().isEmpty()) ? c.getCorreo() : "<span style='color:#9ca3af;'>-</span>" %></td>
-                <td><%= c.getDireccion() %></td>
-                <td>
-                    <a href="ClienteServlet?accion=eliminar&id=<%= c.getId_cliente() %>"
-                       class="btn-action-del"
-                       onclick="return confirm('¿Seguro que desea eliminar a <%= c.getNombres() %>?');">
-                        Eliminar
-                    </a>
-                </td>
-            </tr>
-            <%
-                }
-            } else {
-            %>
-            <tr>
-                <td colspan="6" style="text-align: center; padding: 30px; color: #6b7280;">
-                    No hay clientes registrados en la base de datos actualmente.
-                </td>
-            </tr>
-            <% } %>
-            </tbody>
-        </table>
-    </div>
+            <!-- Menú principal -->
+            <nav aria-label="Menú principal">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2 me-2"></i>Inicio / Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ClienteServlet?accion=listar" class="nav-link active">
+                            <i class="bi bi-people-fill me-2"></i>Gestión de Clientes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="vehiculos.html" class="nav-link">
+                            <i class="bi bi-car-front-fill me-2"></i>Gestión de Vehículos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ordenes.html" class="nav-link">
+                            <i class="bi bi-wrench-adjustable me-2"></i>Órdenes de Reparación
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Botón de cierre de sesión en la barra lateral -->
+        <div class="pt-3 mb-3 border-top border-secondary">
+            <button onclick="cerrarSesion()" class="btn btn-outline-danger w-100 text-start shadow-sm py-2">
+                <i class="bi bi-box-arrow-left me-2"></i>Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-grow-1 p-4 p-lg-5">
+        <!-- Encabezado con acciones -->
+        <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-4 border-bottom gap-3">
+            <div>
+                <h1 class="h3 fw-bold text-dark mb-1">
+                    <i class="bi bi-people-fill text-primary me-2"></i>Gestión de Clientes
+                </h1>
+                <p class="text-muted mb-0">Directorio y base de datos de propietarios del taller automotriz</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="dashboard.html" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Volver al Dashboard
+                </a>
+                <a href="formularioCliente.jsp" class="btn btn-primary shadow-sm">
+                    <i class="bi bi-person-plus-fill me-1"></i>+ Nuevo Cliente
+                </a>
+            </div>
+        </header>
+
+        <!-- Barra de búsqueda rápida en tabla -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                    <input type="text" id="filtroClientes" class="form-control border-start-0"
+                           placeholder="Filtrar clientes por nombre, teléfono, correo o dirección en tiempo real...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenedor de la tabla -->
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tablaClientes">
+                    <thead class="table-dark">
+                    <tr>
+                        <th scope="col" class="py-3 ps-4">ID</th>
+                        <th scope="col" class="py-3">Nombres y Apellidos</th>
+                        <th scope="col" class="py-3">Teléfono</th>
+                        <th scope="col" class="py-3">Correo Electrónico</th>
+                        <th scope="col" class="py-3">Dirección</th>
+                        <th scope="col" class="py-3 text-center pe-4">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <%
+                        List<Clientes> lista = (List<Clientes>) request.getAttribute("listaClientes");
+                        if (lista != null && !lista.isEmpty()) {
+                            for (Clientes c : lista) {
+                    %>
+                    <tr>
+                        <td class="ps-4">
+                                    <span class="badge text-bg-primary rounded-pill px-3 py-2">
+                                        #<%= c.getId_cliente() %>
+                                    </span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark"><%= c.getNombres() %> <%= c.getApellidos() %></div>
+                            <small class="text-muted">Propietario registrado</small>
+                        </td>
+                        <td>
+                            <i class="bi bi-telephone text-secondary me-1"></i>
+                            <%= (c.getTelefono() != null && !c.getTelefono().isEmpty()) ? c.getTelefono() : "<span class='text-muted'>-</span>" %>
+                        </td>
+                        <td>
+                            <i class="bi bi-envelope text-secondary me-1"></i>
+                            <%= (c.getCorreo() != null && !c.getCorreo().isEmpty()) ? c.getCorreo() : "<span class='text-muted'>-</span>" %>
+                        </td>
+                        <td>
+                            <i class="bi bi-geo-alt text-secondary me-1"></i>
+                            <%= c.getDireccion() %>
+                        </td>
+                        <td class="text-center pe-4">
+                            <a href="ClienteServlet?accion=eliminar&id=<%= c.getId_cliente() %>"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('¿Seguro que desea eliminar a <%= c.getNombres() %> <%= c.getApellidos() %>?');"
+                               title="Eliminar cliente">
+                                <i class="bi bi-trash-fill me-1"></i>Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                    <%
+                        }
+                    } else {
+                    %>
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                            No hay clientes registrados en la base de datos actualmente.
+                        </td>
+                    </tr>
+                    <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
 </div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-    // Control de sesión
+    /**
+     * Control de sesión y filtro dinámico de Clientes
+     */
+    'use strict';
+
     if (!sessionStorage.getItem('usuarioLogueado')) {
         window.location.replace('login.html');
     }
@@ -140,6 +186,21 @@
         sessionStorage.clear();
         window.location.replace('login.html');
     }
+
+    // Filtro en tiempo real para la tabla de clientes (ciclo for)
+    document.getElementById('filtroClientes').addEventListener('input', function(e) {
+        const filtro = e.target.value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaClientes tbody tr');
+
+        for (let i = 0; i < filas.length; i++) {
+            const textoFila = filas[i].textContent.toLowerCase();
+            if (textoFila.includes(filtro)) {
+                filas[i].style.display = '';
+            } else {
+                filas[i].style.display = 'none';
+            }
+        }
+    });
 </script>
 
 </body>

@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Hoja de Estilos Corporativa - Manotas Reparations
+   Proyecto: Taller de Latonería, Pintura y Soldadura
+   Evidencia: GA7-220501096-AA4-EV03
+   ========================================================================== */
+
+:root {
+    --mr-dark: #0f172a;          /* Azul acero oscuro */
+    --mr-sidebar: #1e293b;       /* Fondo barra lateral */
+    --mr-accent: #f97316;        /* Naranja automotriz */
+    --mr-primary: #2563eb;       /* Azul corporativo */
+    --mr-bg: #f1f5f9;            /* Fondo general claro */
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--mr-bg);
+}
+
+/* Fondo profesional para pantalla de Login */
+.login-bg {
+    background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+    min-height: 100vh;
+}
+
+.login-card {
+    border: none;
+    border-top: 5px solid var(--mr-accent);
+    border-radius: 1rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.brand-badge {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--mr-accent), #ea580c);
+    color: #ffffff;
+    border-radius: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 8px 18px rgba(249, 115, 22, 0.35);
+}
+
+/* Estilos del Sidebar (Panel Administrativo) */
+.sidebar-mr {
+    background-color: var(--mr-dark);
+    min-height: 100vh;
+    width: 270px;
+    flex-shrink: 0;
+}
+
+.sidebar-mr .nav-link {
+    color: #cbd5e1;
+    border-radius: 0.6rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.sidebar-mr .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.sidebar-mr .nav-link.active {
+    background: linear-gradient(90deg, var(--mr-primary), #1d4ed8);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+/* Tarjetas KPI del Dashboard */
+.kpi-card {
+    border: none;
+    border-radius: 0.9rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1) !important;
+}
+
+.kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+/* Responsividad en pantallas pequeñas */
+@media (max-width: 991.98px) {
+    .sidebar-mr {
+        width: 100%;
+        min-height: auto;
+    }
+}
